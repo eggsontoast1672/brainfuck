@@ -1,0 +1,30 @@
+#pragma once
+
+#include <stddef.h>
+#include <stdint.h>
+
+/// A chunk of bytecode.
+///
+/// This is basically a vector of bytes. Before execution, the text of a Brainfuck program gets
+/// compiled to a very simple bytecode format to make it easier to interpret. In particular, the
+/// jump locations are resolved during this process using the bracket characters, since figuring
+/// that out at runtime would be a pain. The compilation process spits out a chunk which the VM can
+/// execute.
+struct chunk {
+    uint8_t *bytes;  // The instructions of the chunk.
+    size_t count;    // The number of instructions in the chunk.
+    size_t capacity; // The number of bytes allocated to the chunk.
+};
+
+/// Create an empty chunk.
+struct chunk chunk_create(void);
+
+/// Free the memory allocated to a chunk.
+void chunk_destroy(const struct chunk *chunk);
+
+/// Write a single byte to the chunk's code.
+///
+/// If the operating system fails to allocate more memory for the new byte, the program will crash
+/// at runtime. The program is so simple that there is hardly any point in handling the failure in
+/// a different way.
+void chunk_write(struct chunk *chunk, uint8_t byte);
