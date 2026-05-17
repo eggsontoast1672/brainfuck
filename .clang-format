@@ -1,0 +1,6 @@
+ColumnLimit: 100
+IndentWidth: 4
+BreakBeforeBraces: Attach
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortCaseLabelsOnASingleLine: True
+AllowShortIfStatementsOnASingleLine: AllIfsAndElse
