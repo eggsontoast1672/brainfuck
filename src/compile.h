@@ -28,3 +28,10 @@ void chunk_destroy(const struct chunk *chunk);
 /// at runtime. The program is so simple that there is hardly any point in handling the failure in
 /// a different way.
 void chunk_write(struct chunk *chunk, uint8_t byte);
+
+/// Compile a string of Brainfuck source code.
+///
+/// The length of the source code is accepted as a parameter. Since the source code can be very
+/// long, it would not be efficient to use the standard `strlen` proceduce to compute the length,
+/// which is why it is accepted explicitly.
+struct chunk compile_source(const char *source, size_t length);
