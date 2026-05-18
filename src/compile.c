@@ -32,16 +32,6 @@ void chunk_write(struct chunk *chunk, uint8_t byte) {
     chunk->count += 1;
 }
 
-enum opcode_e {
-    OP_LEFT,
-    OP_RIGHT,
-    OP_INCREMENT,
-    OP_DECREMENT,
-    OP_OUTPUT,
-    OP_INPUT,
-    OP_JUMP,
-};
-
 #define MAX_BRACES UINT16_MAX
 
 /// The brace stack.
