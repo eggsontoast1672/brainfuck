@@ -21,16 +21,16 @@ static char *read_file(const char *path, size_t *out_size) {
     }
 
     fseek(file, 0, SEEK_END);
-    const size_t size = ftell(file);
+    *out_size = ftell(file);
     fseek(file, 0, SEEK_SET);
 
-    char *const contents = malloc(size);
+    char *const contents = malloc(*out_size);
     if (contents == NULL) {
         perror("read_file: failed to allocate memory");
         exit(1);
     }
 
-    if (fread(contents, 1, size, file) < size) {
+    if (fread(contents, 1, *out_size, file) < *out_size) {
         perror("read_file: failed to read file");
         exit(1);
     }

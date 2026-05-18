@@ -106,6 +106,10 @@ struct chunk compile_source(const char *source, size_t length) {
         case '-': emit_byte(&chunk, OP_DECREMENT, &count); break;
         case '.': emit_byte(&chunk, OP_OUTPUT, &count); break;
         case ',': emit_byte(&chunk, OP_INPUT, &count); break;
+
+        // FIXME: We need to emit different code for these characters. The left bracket should jump
+        // to the right bracket if the current cell is zero, and the right bracket should only jump
+        // back to the left if the current cell is nonzero. The logic is curently incorrect.
         case '[': stack_push(&stack, count); break;
         case ']': emit_jump(&chunk, &stack, &count);
         }

@@ -8,13 +8,14 @@
 /// These are all of the instructions that the interpreter knows how to execute. Some of them have
 /// operands which will always appear next to them in the bytecode.
 enum opcode_e {
-    OP_RIGHT,     // Shift the tape pointer right
-    OP_LEFT,      // Shift the tape pointer left
-    OP_INCREMENT, // Increment the current cell
-    OP_DECREMENT, // Decrement the current cell
-    OP_OUTPUT,    // Output the character in the current cell, interpreted as ascii
-    OP_INPUT,     // Write the ascii value of the next character from stdin to the current cell
-    OP_JUMP,      // Jump to the location specified by the next number
+    OP_RIGHT,        // Shift the tape pointer right
+    OP_LEFT,         // Shift the tape pointer left
+    OP_INCREMENT,    // Increment the current cell
+    OP_DECREMENT,    // Decrement the current cell
+    OP_OUTPUT,       // Output the character in the current cell, interpreted as ascii
+    OP_INPUT,        // Write the ascii value of the next character from stdin to the current cell
+    OP_JUMP_ZERO,    // Jump to the location specified by the next number if the cell is zero
+    OP_JUMP_NONZERO, // Jump to the location specified by the next number if the cell is nonzero
 };
 
 /// A chunk of bytecode.

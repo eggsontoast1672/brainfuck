@@ -1,5 +1,6 @@
 #include "interpret.h"
 
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -15,9 +16,18 @@ static struct exec_state init_state() {
     };
 }
 
-static void exec_jump(struct exec_state *state, uint8_t *bytes) {
-    memcpy(&state->ip, bytes + state->ip + 1, sizeof state->ip);
-    state->ip -= 1;
+/// Perform a conditional jump.
+///
+/// If the value of the current cell is zero and the `zero` flag is set, or the current cell is
+/// nonzero and the `zero` flag is not set, then the jump should be performed. Otherwise, do
+/// nothing. The jump address is gotten by looking at the next 8 bytes of the code and interpreting
+/// them as a `size_t`.
+static void exec_jump(struct exec_state *state, uint8_t *bytes, bool zero) {
+    const uint8_t cell_value = state->tape[state->tp];
+    if ((zero && cell_value == 0) || cell_value != 0) {
+        memcpy(&state->ip, bytes + state->ip + 1, sizeof state->ip);
+        state->ip -= 1;
+    }
 }
 
 void interpret_chunk(const struct chunk *chunk) {
@@ -31,7 +41,8 @@ void interpret_chunk(const struct chunk *chunk) {
         case OP_DECREMENT: state.tape[state.tp] -= 1; break;
         case OP_OUTPUT: putchar(state.tape[state.tp]); break;
         case OP_INPUT: state.tape[state.tp] = getchar(); break;
-        case OP_JUMP: exec_jump(&state, chunk->bytes); break;
+        case OP_JUMP_ZERO: exec_jump(&state, chunk->bytes, true); break;
+        case OP_JUMP_NONZERO: exec_jump(&state, chunk->bytes, false); break;
         }
 
         state.ip += 1;
