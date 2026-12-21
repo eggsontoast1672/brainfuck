@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 chunk_t chunk_create(void) {
     return (chunk_t){
@@ -34,14 +35,17 @@ void chunk_write(chunk_t *chunk, uint8_t byte) {
 
 #define MAX_BRACES UINT16_MAX
 
+/// The type of a location index for jump instructions.
+typedef size_t location_t;
+
 /// The brace stack.
 ///
 /// While compiling, we need to keep track of the opening braces that we have seen in the past so
 /// that we can generate jump locations in the bytecode. This data structure implements a
 /// statically-sized stack to hold that information.
 typedef struct {
-    size_t locations[MAX_BRACES]; // The location data.
-    size_t pointer;               // The stack pointer; points to the next free location
+    location_t locations[MAX_BRACES]; // The location data.
+    size_t pointer;                   // The stack pointer; points to the next free location
 } brace_stack_t;
 
 static brace_stack_t stack_init(void) {
@@ -51,7 +55,7 @@ static brace_stack_t stack_init(void) {
     };
 }
 
-static void stack_push(brace_stack_t *stack, size_t location) {
+static void stack_push(brace_stack_t *stack, location_t location) {
     if (stack->pointer < MAX_BRACES) {
         stack->locations[stack->pointer] = location;
         stack->pointer += 1;
@@ -61,7 +65,7 @@ static void stack_push(brace_stack_t *stack, size_t location) {
     }
 }
 
-static size_t stack_pop(brace_stack_t *stack) {
+static location_t stack_pop(brace_stack_t *stack) {
     if (stack->pointer > 0) {
         stack->pointer -= 1;
         return stack->locations[stack->pointer];
@@ -80,17 +84,37 @@ static void emit_byte(chunk_t *chunk, uint8_t byte, size_t *count) {
     *count += 1;
 }
 
-static void emit_jump(chunk_t *chunk, brace_stack_t *stack, size_t *count) {
-    const size_t location = stack_pop(stack);
-    emit_byte(chunk, OP_JUMP, count);
+static void emit_jump_open(chunk_t *chunk, brace_stack_t *stack, size_t *count) {
+    emit_byte(chunk, OP_JUMP_ZERO, count);
+    stack_push(stack, *count - 1);
+
+    // We have not encountered the closing brace yet, so we cannot possibly know where to jump at
+    // this point. For this reason, we set the jump index to a placeholder value. We also push this
+    // location to the brace stack, so we know where to back-patch later.
+    for (size_t i = 0; i < sizeof(location_t); i++) {
+        chunk_write(chunk, 0);
+    }
+}
+
+static void emit_jump_close(chunk_t *chunk, brace_stack_t *stack, size_t *count) {
+    const location_t opening_bracket = stack_pop(stack);
+
+    // TODO: If the size of `location_t` ever becomes less than the size of `size_t`, this operation
+    // might be truncating the index. This is not possible in this case, but in the future, we may
+    // want to error out if truncation would have occurred (or at least warn).
+    const location_t closing_bracket = *count;
+
+    emit_byte(chunk, OP_JUMP_NONZERO, count);
 
     /// Safety: This works because `uint8_t` has size and alignment 1, which cleanly divides the
     /// size and alignment of `size_t`. Also, casting to a byte pointer is a safe exception to
     /// strict aliasing guaranteed by the standard, so this is completely safe.
-    const uint8_t *const bytes = (const uint8_t *)&location;
-    for (size_t i = 0; i < sizeof location; i++) {
+    const uint8_t *const bytes = (const uint8_t *)&opening_bracket;
+    for (size_t i = 0; i < sizeof(location_t); i++) {
         chunk_write(chunk, bytes[i]);
     }
+
+    memcpy(chunk->bytes + opening_bracket + 1, &closing_bracket, sizeof closing_bracket);
 }
 
 chunk_t compile_source(const char *source, size_t length) {
@@ -106,12 +130,8 @@ chunk_t compile_source(const char *source, size_t length) {
         case '-': emit_byte(&chunk, OP_DECREMENT, &count); break;
         case '.': emit_byte(&chunk, OP_OUTPUT, &count); break;
         case ',': emit_byte(&chunk, OP_INPUT, &count); break;
-
-        // FIXME: We need to emit different code for these characters. The left bracket should jump
-        // to the right bracket if the current cell is zero, and the right bracket should only jump
-        // back to the left if the current cell is nonzero. The logic is curently incorrect.
-        case '[': stack_push(&stack, count); break;
-        case ']': emit_jump(&chunk, &stack, &count);
+        case '[': emit_jump_open(&chunk, &stack, &count); break;
+        case ']': emit_jump_close(&chunk, &stack, &count); break;
         }
     }
 

@@ -24,9 +24,9 @@ static exec_state_t init_state() {
 /// them as a `size_t`.
 static void exec_jump(exec_state_t *state, uint8_t *bytes, bool zero) {
     const uint8_t cell_value = state->tape[state->tp];
-    if ((zero && cell_value == 0) || cell_value != 0) {
+    if ((zero && cell_value == 0) || (!zero && cell_value != 0)) {
         memcpy(&state->ip, bytes + state->ip + 1, sizeof state->ip);
-        state->ip -= 1;
+        state->ip += 7; // This puts us at the last byte of the jump index
     }
 }
 
