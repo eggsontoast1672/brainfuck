@@ -8,8 +8,8 @@
 ///
 /// The tape starts with all cells set to zero, and the instruction pointer and
 /// tape pointers initially point to zero.
-static struct exec_state init_state() {
-    return (struct exec_state){
+static exec_state_t init_state() {
+    return (exec_state_t){
         .tape = {0},
         .ip = 0,
         .tp = 0,
@@ -22,7 +22,7 @@ static struct exec_state init_state() {
 /// nonzero and the `zero` flag is not set, then the jump should be performed. Otherwise, do
 /// nothing. The jump address is gotten by looking at the next 8 bytes of the code and interpreting
 /// them as a `size_t`.
-static void exec_jump(struct exec_state *state, uint8_t *bytes, bool zero) {
+static void exec_jump(exec_state_t *state, uint8_t *bytes, bool zero) {
     const uint8_t cell_value = state->tape[state->tp];
     if ((zero && cell_value == 0) || cell_value != 0) {
         memcpy(&state->ip, bytes + state->ip + 1, sizeof state->ip);
@@ -30,8 +30,8 @@ static void exec_jump(struct exec_state *state, uint8_t *bytes, bool zero) {
     }
 }
 
-void interpret_chunk(const struct chunk *chunk) {
-    struct exec_state state = init_state();
+void interpret_chunk(const chunk_t *chunk) {
+    exec_state_t state = init_state();
 
     while (state.ip < chunk->count) {
         switch (chunk->bytes[state.ip]) {

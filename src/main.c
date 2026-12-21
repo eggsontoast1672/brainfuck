@@ -46,7 +46,7 @@ int main(int argc, char **argv) {
 
     size_t source_length;
     char *source = read_file(argv[1], &source_length);
-    const struct chunk chunk = compile_source(source, source_length);
+    const chunk_t chunk = compile_source(source, source_length);
     free(source);
 
     interpret_chunk(&chunk);

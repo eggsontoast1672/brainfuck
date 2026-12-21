@@ -7,7 +7,7 @@
 ///
 /// These are all of the instructions that the interpreter knows how to execute. Some of them have
 /// operands which will always appear next to them in the bytecode.
-enum opcode_e {
+typedef enum {
     OP_RIGHT,        // Shift the tape pointer right
     OP_LEFT,         // Shift the tape pointer left
     OP_INCREMENT,    // Increment the current cell
@@ -16,7 +16,7 @@ enum opcode_e {
     OP_INPUT,        // Write the ascii value of the next character from stdin to the current cell
     OP_JUMP_ZERO,    // Jump to the location specified by the next number if the cell is zero
     OP_JUMP_NONZERO, // Jump to the location specified by the next number if the cell is nonzero
-};
+} opcode_e;
 
 /// A chunk of bytecode.
 ///
@@ -25,28 +25,28 @@ enum opcode_e {
 /// jump locations are resolved during this process using the bracket characters, since figuring
 /// that out at runtime would be a pain. The compilation process spits out a chunk which the VM can
 /// execute.
-struct chunk {
+typedef struct {
     uint8_t *bytes;  // The instructions of the chunk.
     size_t count;    // The number of instructions in the chunk.
     size_t capacity; // The number of bytes allocated to the chunk.
-};
+} chunk_t;
 
 /// Create an empty chunk.
-struct chunk chunk_create(void);
+chunk_t chunk_create(void);
 
 /// Free the memory allocated to a chunk.
-void chunk_destroy(const struct chunk *chunk);
+void chunk_destroy(const chunk_t *chunk);
 
 /// Write a single byte to the chunk's code.
 ///
 /// If the operating system fails to allocate more memory for the new byte, the program will crash
 /// at runtime. The program is so simple that there is hardly any point in handling the failure in
 /// a different way.
-void chunk_write(struct chunk *chunk, uint8_t byte);
+void chunk_write(chunk_t *chunk, uint8_t byte);
 
 /// Compile a string of Brainfuck source code.
 ///
 /// The length of the source code is accepted as a parameter. Since the source code can be very
 /// long, it would not be efficient to use the standard `strlen` proceduce to compute the length,
 /// which is why it is accepted explicitly.
-struct chunk compile_source(const char *source, size_t length);
+chunk_t compile_source(const char *source, size_t length);
