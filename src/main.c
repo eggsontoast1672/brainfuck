@@ -2,6 +2,7 @@
 #include <stdlib.h>
 
 #include "compile.h"
+#include "debug.h"
 #include "interpret.h"
 
 /// Read the contents of a file to a string.
@@ -48,6 +49,9 @@ int main(int argc, char **argv) {
     char *source = read_file(argv[1], &source_length);
     const chunk_t chunk = compile_source(source, source_length);
     free(source);
+
+    debug_chunk(&chunk);
+    fprintf(stderr, "---\n");
 
     interpret_chunk(&chunk);
     chunk_destroy(&chunk);
